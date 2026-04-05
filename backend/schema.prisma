@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Transaction {
+  id                Int      @id @default(autoincrement())
+  checkoutRequestId String   @unique @map("checkout_request_id")
+  status            String
+  phone             String
+  amount            String
+  description       String?
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@map("transactions")
+}
+
+model User {
+  id          Int         @id @default(autoincrement())
+  fullName    String      @map("full_name")
+  email       String?     @unique
+  idNumber    String      @unique @map("id_number")
+  phoneNumber String      @map("phone_number")
+  password    String
+  role        String
+  location    String?
+  county      String?
+  groupId     Int?        @map("group_id")
+  group       Group?      @relation(fields: [groupId], references: [id])
+  financials  Financial[]
+  loans       Loan[]
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Group {
+  id          Int      @id @default(autoincrement())
+  name        String
+  location    String
+  county      String
+  groupNumber String   @unique @map("group_number")
+  members     User[]
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("groups")
+}
+
+model Financial {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  user      User     @relation(fields: [userId], references: [id])
+  savings   Decimal  @default(0)
+  dividends Decimal  @default(0)
+  shares    Decimal  @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("financials")
+}
+
+model Loan {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  user      User     @relation(fields: [userId], references: [id])
+  amount    Decimal
+  status    String   @default("pending")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("loans")
+}
